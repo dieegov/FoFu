@@ -1,17 +1,21 @@
 <p align="center"><img src="brand/furia.png" width="84" alt="FoFu mascot"></p>
 <h1 align="center">FoFu</h1>
-<p align="center"><strong>An independent <a href="https://github.com/ProdigyV21/ARVIO">ARVIO</a> client for Samsung Tizen TVs</strong></p>
+<p align="center"><strong>A self-hosted media center for Samsung Tizen TVs</strong></p>
 <p align="center"><a href="#install-on-a-samsung-tv">Install on a Samsung TV</a> · <a href="#install-with-an-agent">Install with an agent</a> · <a href="#compatibility">Compatibility</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="#contributing">Contributing</a></p>
 
 ![FoFu demo showing the home screen, subtitle size, player controls, stream details and seek preview](docs/demo/fofu.gif)
 
 [Watch the 1080p demo](docs/demo/fofu.mp4) · [Full-size screenshots](#screenshots) · [Public-domain artwork credits](docs/artwork.md)
 
-Browse with the TV remote and press **OK** to play. FoFu picks a compatible source, remembers your position and lets you set different audio languages for movies and animation. During playback, press **↓** to change tracks or check what Samsung AVPlay reports.
+Browse movies and shows with your Samsung remote. Press **OK** to play. FoFu picks a compatible source, remembers your position and lets you set different audio languages for movies and animation. During playback, press **↓** to change tracks or check what Samsung AVPlay reports.
+
+**Already have Jellyfin?** Connect it to FoFu and add a [TMDB API Read Access Token](https://www.themoviedb.org/settings/api). TMDB supplies the catalog and artwork. Jellyfin supplies the video. FoFu matches the two by TMDB ID.
+
+**[ARVIO](https://github.com/ProdigyV21/ARVIO) is optional.** If your server exposes compatible TMDB routes, FoFu can use those instead of a TMDB token. You can also [connect a read-only snapshot](#use-an-arvio-profile) to reuse your active profile, watchlist and supported add-ons.
 
 ## Install on a Samsung TV
 
-FoFu has two parts. A **Docker container** runs alongside ARVIO on your Linux server. A **signed TV app** connects to that container over your home network. You can turn off the computer used to sign the app after installation. Keep the server running while you watch.
+FoFu has two parts. The **FoFu Docker container** runs on your Linux server. A **signed TV app** connects to that container over your home network. You can turn off the computer used to sign the app after installation. Keep the server running while you watch.
 
 The app targets **Tizen 6.0 or later**. This is a developer installation. You need a Samsung account to sign the app for your TV. The public build is a preview. The private build has run on a Samsung S90C.
 
@@ -26,7 +30,7 @@ wget -qO- https://raw.githubusercontent.com/dieegov/FoFu/main/install.sh | bash
 [Review the installer](install.sh) before running it. Already downloaded FoFu? Run `bash install.sh --local` from the extracted folder instead.
 
 1. Confirm the server IP. Enter the TV's IP from **Settings → Network → Network Status → IP Settings**. If SDB already sees the TV, the installer suggests its address.
-2. Confirm any ARVIO or Jellyfin services you recognize. Press Enter at the Jellyfin key prompt to finish setup on your phone.
+2. Confirm your Jellyfin server if detected. If prompted to use ARVIO, enter **n** to connect directly to TMDB. Press Enter at the Jellyfin key prompt to finish setup on your phone.
 3. Confirm startup. Wait for **FoFu is ready**. The installer prints the private folder to copy to your signing computer in step 5.
 
 The installer checks Docker, looks for locally published ARVIO and Jellyfin containers, and picks a free port starting at 4332. It saves a new installation in `~/fofu` and leaves existing installations alone. Keep the chosen port accessible only to the TV and, temporarily, your phone. The container uses Linux host networking.
@@ -118,7 +122,9 @@ Install FoFu from https://github.com/dieegov/FoFu on my home server and
 Samsung TV. Read README.md and inspect install.sh before running it.
 
 Check Docker, Compose, LAN addresses, existing FoFu services and connected
-Tizen devices. Identify ARVIO and Jellyfin from local Docker port mappings.
+Tizen devices. Look for Jellyfin and ARVIO in local Docker port mappings.
+Use TMDB directly unless I choose an existing compatible ARVIO server.
+Do not install ARVIO.
 Preserve existing services, configurations, signing keys and watch history.
 If FoFu is already running, verify it and reuse it. Ask me before replacing
 an installation or interrupting playback.
@@ -142,8 +148,8 @@ still pending. Never print tokens, private URLs or device keys.
 
 | Service | Support |
 | --- | --- |
-| ARVIO | Compatible metadata routes, selected add-ons, active profile and local watchlist from a compatible snapshot. FoFu stores playback history separately. |
-| TMDB + Jellyfin | Standalone catalog and playback without ARVIO. Jellyfin credentials are configured separately. |
+| TMDB + Jellyfin | Browse the TMDB catalog and play matching movies and episodes from your Jellyfin library. |
+| ARVIO (optional) | Compatible metadata routes can supply the catalog. A separate read-only snapshot can supply the active profile, local watchlist and supported add-ons. FoFu keeps its own playback history. |
 | Meteor + TorBox | Cached streams through a supported Meteor configuration. No automatic NAS downloads in the public build. |
 | Plex, Emby and other add-ons | No direct adapters. An integration working in ARVIO does not guarantee FoFu can use it. |
 
