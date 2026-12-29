@@ -5,7 +5,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from settings import messages, private, read
+from settings import LANGUAGES, messages, private, read
 
 
 def build():
@@ -44,7 +44,7 @@ def build():
         "key": key,
         "language": config["language"],
         "messages": messages(config["language"]),
-        "guideLanguages": {lang: messages(lang) for lang in ("en", "pt-BR")},
+        "guideLanguages": {lang: messages(lang) for lang in LANGUAGES},
         "subtitles": config["subtitles"],
     }
     (out / "device.js").write_text("const DEVICE=" + json.dumps(device) + ";\n")

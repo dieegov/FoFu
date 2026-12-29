@@ -213,5 +213,6 @@
   "setupQR": "Show QR code",
   "setupKeep": "Continue without changes",
   "guide_hdr": "Prefer HDR sources when available. Turn this off if the picture looks dark or colors look wrong.",
-  "guide_autoplay": "When an episode ends, FoFu counts down to the next one. Turn this off to choose manually."
+  "guide_autoplay": "When an episode ends, FoFu counts down to the next one. Turn this off to choose manually.",
+  "europeanPortuguese": "European Portuguese"
 }

@@ -162,6 +162,10 @@ services:
 
 Set `state_file` to `/arvio/state.json` in `fofu-data/config.json` and run `docker compose up -d --force-recreate`. The snapshot must contain `data.profiles`, an active profile and compatible add-on records. Locked and kids profiles are rejected. FoFu does not log into ARVIO Cloud or write back to the snapshot.
 
+## Languages
+
+Choose English, Spanish, Brazilian Portuguese, European Portuguese, Japanese or Simplified Chinese during setup or in **Settings → Home & menus → Menu language**. The catalog requests titles in that language when available. Under **Audio & subtitles**, choose separate preferences for movies, animation and subtitles. Availability depends on the tracks in each file.
+
 ## Screenshots
 
 | First launch | Subtitle preview |

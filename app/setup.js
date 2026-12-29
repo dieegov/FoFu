@@ -30,8 +30,7 @@ function renderSetup() {
       typeof value === "boolean"
         ? translate(value ? "enabled" : "disabled")
         : {
-            en: "English",
-            "pt-BR": "Português (BR)",
+            ...languageNames,
             off: translate("subtitlesOff"),
             auto: translate("auto"),
           }[value] || (field === "setupConnect" ? translate(value) : value);

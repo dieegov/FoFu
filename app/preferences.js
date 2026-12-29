@@ -109,7 +109,7 @@ function valueText(key) {
   if (key === "version") return features.version;
   if (v === undefined) return "›";
   return (
-    { en: "English", "pt-BR": "Português (BR)", off: tr("subtitlesOff") }[v] ||
+    { ...languageNames, off: tr("subtitlesOff") }[v] ||
     DEVICE.messages[v] ||
     String(v)
   );
@@ -237,7 +237,9 @@ async function action(key) {
   $("prefSection").textContent = tr(key);
   try {
     if (key === "pair") {
-      const response = await api("pair");
+      const response = await api("pair", {
+        language: setupState?.values.language || draft.language,
+      });
       if (id !== revision) {
         if (page !== "pair") api("cancelPair").catch(() => {});
         return;

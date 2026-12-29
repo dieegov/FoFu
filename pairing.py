@@ -12,11 +12,10 @@ from urllib.parse import urlsplit
 
 import qrcode
 
-from settings import messages
+from settings import LANGUAGES, messages
 
 TTL = 180
 MAX_BODY = 8192
-LANGUAGES = ("en", "pt-BR")
 FIELDS = {"tmdb_read_token", "jellyfin_url", "jellyfin_token", "meteor_manifest"}
 METEOR = "https://meteorfortheweebs.midnightignite.me/"
 ICON = base64.b64encode(

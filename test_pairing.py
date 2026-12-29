@@ -74,6 +74,18 @@ class PairingTests(unittest.TestCase):
         status, body = self.request("POST", body, **{**defaults, **headers})
         return status, json.loads(body)
 
+    def test_phone_locales(self):
+        for language in pairing.LANGUAGES:
+            with self.subTest(language=language):
+                self.start(language)
+                status, page = self.request("GET")
+                self.assertEqual(status, 200)
+                self.assertIn(f'lang="{language}"', page)
+                self.assertIn(
+                    json.dumps(pairing.messages(language)["phone.title"]), page
+                )
+                self.pair.cancel()
+
     def test_qr_and_lifetime(self):
         self.assertFalse(self.pair.active())
         with patch.object(pairing.time, "monotonic", return_value=100) as clock:

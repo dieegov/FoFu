@@ -213,5 +213,6 @@
   "setupQR": "Abrir QR code",
   "setupKeep": "Continuar sem alterar",
   "guide_hdr": "Prioriza fontes com HDR quando disponíveis. Desative se a imagem ficar escura ou com cores estranhas.",
-  "guide_autoplay": "Ao terminar um episódio, o FoFu oferece uma contagem regressiva para começar o próximo. Desative para escolher manualmente."
+  "guide_autoplay": "Ao terminar um episódio, o FoFu oferece uma contagem regressiva para começar o próximo. Desative para escolher manualmente.",
+  "europeanPortuguese": "Português de Portugal"
 }

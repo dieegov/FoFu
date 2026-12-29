@@ -40,7 +40,7 @@ if len(KEY) < 32:
     raise SystemExit("Invalid device key")
 TEXT = messages(CONFIG["language"])
 language = ContextVar("language", default=CONFIG["language"])
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 pool = cf.ThreadPoolExecutor(8)
 cache = {}
 tickets = {}
@@ -131,7 +131,9 @@ def cached(url, ttl=1200, headers=None):
 
 
 def tm(path, **kw):
-    lang = "en-US" if language.get() == "en" else language.get()
+    lang = {"en": "en-US", "es": "es-ES", "ja": "ja-JP"}.get(
+        language.get(), language.get()
+    )
     query = U.urlencode(dict(language=lang, **kw))
     if CONFIG["arvio_url"]:
         return cached(CONFIG["arvio_url"] + "/api/tmdb/" + path + "?" + query)
@@ -290,6 +292,30 @@ def rail(q, d, p):
     ][:20]
 
 
+def matches_audio(code, preferred):
+    if preferred in ("pt-PT", "pt-BR"):
+        variants = (
+            ("pt-pt", "por-pt", "ptp")
+            if preferred == "pt-PT"
+            else ("pob", "pt-br", "por-br", "ptb")
+        )
+        return code in ("pt", "por", *variants)
+    return code.split("-")[0] in {
+        "en": ("en", "eng"),
+        "es": ("es", "spa"),
+        "ja": ("ja", "jpn"),
+        "zh-CN": ("zh", "zho", "chi", "cmn"),
+    }.get(preferred, ())
+
+
+AUDIO_HINTS = {
+    "es": r"🇪🇸|🇲🇽|\b(?:SPA|SPANISH|ESPAÑOL|CASTELLANO|LATINO)\b",
+    "ja": r"🇯🇵|\b(?:JPN|JAPANESE)\b|日本語",
+    "zh-CN": r"🇨🇳|\b(?:ZHO|CHI|CHINESE|MANDARIN)\b|中文|国语",
+    "pt-PT": r"🇵🇹|\bPT[- .]?PT\b|PORTUGUÊS DE PORTUGAL",
+}
+
+
 def local_choices(d, m, s, e, prefs=None):
     item = next(
         item
@@ -327,13 +353,8 @@ def local_choices(d, m, s, e, prefs=None):
         for track in streams
         if track["Type"] == "Audio"
     ]
-    prefer_brazilian = m["audioPref"] == "pt-BR"
-    match = any(
-        language in ("pob", "pt-br", "por-br", "pt", "por", "ptb")
-        if prefer_brazilian
-        else language.split("-")[0] in ("en", "eng")
-        for language in languages
-    )
+    preferred = m["audioPref"]
+    match = any(matches_audio(code, preferred) for code in languages)
     audio_rank = (
         0
         if match
@@ -346,7 +367,7 @@ def local_choices(d, m, s, e, prefs=None):
             "key": key,
             "name": "NAS · "
             + ["4K", "1080p", "Jellyfin"][resolution_rank]
-            + ((" · PT-BR" if prefer_brazilian else " · EN") if match else ""),
+            + ((" · " + preferred.upper()) if match else ""),
             "label": messages(prefs["language"])["localFile"]
             if prefs
             else TEXT["localFile"],
@@ -449,7 +470,20 @@ def meteor(d, m, s, e, prefs=None):
             )
         )
         dual = "DUAL" in info or "MULTI" in info
-        if m["audioPref"] == "pt-BR":
+        preferred = m["audioPref"]
+        explicit = {"pt-BR": has_brazilian_audio, "en": has_english_audio}.get(
+            preferred, False
+        )
+        if preferred in AUDIO_HINTS:
+            explicit = bool(re.search(AUDIO_HINTS[preferred], info))
+            audio_rank = (
+                0
+                if explicit
+                else 1
+                if dual or m["original"] == preferred.split("-")[0]
+                else 2
+            )
+        elif preferred == "pt-BR":
             audio_rank = 0 if has_brazilian_audio else 1 if dual else 2
         else:
             likely = m["original"] == "en" and (
@@ -469,6 +503,7 @@ def meteor(d, m, s, e, prefs=None):
                 "HDR" if hdr else "",
                 "PT-BR" if has_brazilian_audio else "",
                 "EN" if has_english_audio else "",
+                preferred.upper() if preferred in AUDIO_HINTS and explicit else "",
                 str(size) + " GB" if size else "",
                 "TorBox",
             ]
@@ -479,9 +514,7 @@ def meteor(d, m, s, e, prefs=None):
             audio_rank,
             resolution_rank,
             1,
-            not has_english_audio
-            if m["audioPref"] == "en"
-            else not has_brazilian_audio,
+            not explicit,
             other_language,
             height not in filename,
             not compatible_audio,
@@ -620,7 +653,7 @@ def api(q):
             )
         return {"prefs": prefs, "messages": messages(prefs["language"])}
     if op == "pair":
-        return pairing.start("pt-BR" if prefs["language"] == "pt-BR" else "en")
+        return pairing.start(q.get("language", prefs["language"]))
     if op == "cancelPair":
         pairing.cancel()
         return {}

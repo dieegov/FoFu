@@ -7,6 +7,10 @@ from urllib.parse import urlsplit
 LOCALES = Path(__file__).resolve().parent / "locales"
 
 
+LANGUAGES = tuple(sorted(p.stem for p in LOCALES.glob("*.json")))
+TRACK_LANGUAGES = ("en", "pt-BR", "pt-PT", "es", "ja", "zh-CN")
+
+
 def messages(language):
     path = LOCALES / f"{language}.json"
     return json.loads(path.read_text(encoding="utf-8"))
@@ -23,11 +27,11 @@ def read():
             raise SystemExit(f"Use a private IPv4 address for {field}")
     if not 1024 <= int(config["port"]) <= 65535:
         raise SystemExit("Invalid port")
-    if config["language"] not in {file.stem for file in LOCALES.glob("*.json")}:
+    if config["language"] not in LANGUAGES:
         raise SystemExit("Unknown interface language")
     for field in ("audio", "animation_audio", "subtitles"):
         if config[field] not in (
-            ["en", "pt-BR", "off"] if field == "subtitles" else ["en", "pt-BR"]
+            (*TRACK_LANGUAGES, "off") if field == "subtitles" else TRACK_LANGUAGES
         ):
             raise SystemExit(f"Unsupported value for {field}")
     for field in ("arvio_url", "jellyfin_url"):

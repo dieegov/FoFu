@@ -46,7 +46,11 @@ const defaults = {
 let savedPrefs = { ...defaults };
 const options = {
   quality: ["auto", "4K", "1080p"],
-  language: ["en", "pt-BR"],
+  language: fs
+    .readdirSync("locales")
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => name.slice(0, -5))
+    .sort(),
   fontSize: [36, 44, 52],
   subtitles: ["pt-BR", "en", "off"],
 };
@@ -209,6 +213,23 @@ async function keys(...ks) {
   assert.equal(c.trackName(ts[0]), messages.portuguese);
   assert.equal(pick(ts, "AUDIO", "en"), 1);
   assert.equal(pick(ts, "AUDIO", "pt-BR"), 2);
+  const sample = ["pt-BR", "por", "pt-PT", "spa", "jpn", "zho"].map(
+    (language) => ({ extra_info: JSON.stringify({ language }) }),
+  );
+  for (const [i, code] of [
+    "pt-BR",
+    "pt",
+    "pt-PT",
+    "es",
+    "ja",
+    "zh-CN",
+  ].entries()) {
+    if (i === 1) continue;
+    assert.equal(pick(sample, "AUDIO", code), i);
+    c.DEVICE.subtitles = code;
+    assert.equal(pick(sample, "TEXT", "en"), i);
+  }
+  c.DEVICE.subtitles = "pt-BR";
   assert.equal(pick(ts, "TEXT", "en"), 2);
   c.DEVICE.subtitles = "off";
   assert.equal(pick(ts, "TEXT", "en"), -1);

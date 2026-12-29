@@ -22,10 +22,10 @@ Abra config.json em um editor de texto. Mantenha as aspas duplas e não insira c
 | --- | --- |
 | host e tv | IPv4 local do servidor e da TV, nessa ordem. Sem protocolo nem porta. |
 | port | A porta padrão é 4332. Permita TCP para a TV e, durante o pareamento, para o IP do celular. |
-| language | pt-BR para menus e catálogo em português ou en para inglês |
-| audio | en para inglês ou pt-BR para português brasileiro |
-| animation_audio | pt-BR para preferir dublagem brasileira em animações ou en para inglês. Usa o gênero 16 do TMDB em filmes e séries. |
-| subtitles | pt-BR, en ou off para desativar |
+| language | en, es, pt-BR, pt-PT, ja, zh-CN |
+| audio | en, es, pt-BR, pt-PT, ja, zh-CN |
+| animation_audio | en, es, pt-BR, pt-PT, ja, zh-CN |
+| subtitles | en, es, pt-BR, pt-PT, ja, zh-CN, off |
 | tmdb_read_token | Copie o API Read Access Token das [configurações do TMDB](https://www.themoviedb.org/settings/api) sem o prefixo Bearer |
 | jellyfin_url | Endereço completo do Jellyfin, por exemplo http://127.0.0.1:8096 se estiver no próprio servidor |
 | jellyfin_token | No painel do Jellyfin, abra Chaves de API e crie uma chave exclusiva com nome fácil de identificar e revogar |

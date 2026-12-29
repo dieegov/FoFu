@@ -8,7 +8,7 @@ from string import Formatter
 from unittest.mock import patch
 
 from build import build
-from settings import LOCALES, messages
+from settings import LANGUAGES, LOCALES, messages
 
 
 class LocaleTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class LocaleTests(unittest.TestCase):
         ):
             Path(folder, "app").symlink_to(root / "app", target_is_directory=True)
             with chdir(folder):
-                for language in ("en", "pt-BR"):
+                for language in LANGUAGES:
                     config["language"] = language
                     Path("config.json").write_text(json.dumps(config))
                     build()
@@ -45,4 +45,7 @@ class LocaleTests(unittest.TestCase):
                     )
                     self.assertEqual(device["messages"], messages(language))
                     self.assertEqual(device["language"], language)
+                    self.assertEqual(
+                        device["guideLanguages"][language], messages(language)
+                    )
                     self.assertEqual(device["subtitles"], config["subtitles"])

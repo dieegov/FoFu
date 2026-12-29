@@ -3,7 +3,7 @@ import os
 import secrets
 from pathlib import Path
 
-from settings import LOCALES
+from settings import LANGUAGES, TRACK_LANGUAGES
 
 OPTIONS = {
     "quality": ["auto", "4K", "1080p"],
@@ -12,14 +12,14 @@ OPTIONS = {
     "autoplay": [True, False],
     "skipIntro": [False, True],
     "skipCredits": [False, True],
-    "audio": ["en", "pt-BR"],
-    "animation_audio": ["pt-BR", "en"],
-    "subtitles": ["pt-BR", "en", "off"],
+    "audio": list(TRACK_LANGUAGES),
+    "animation_audio": ["pt-BR", "en", *TRACK_LANGUAGES[2:]],
+    "subtitles": ["pt-BR", "en", "off", *TRACK_LANGUAGES[2:]],
     "fontSize": [36, 44, 52, 62],
     "color": ["white", "yellow", "mint"],
     "background": ["shadow", "dim", "black"],
     "offset": list(range(-3000, 3001, 250)),
-    "language": sorted(p.stem for p in LOCALES.glob("*.json")),
+    "language": list(LANGUAGES),
     "hideWatched": [False, True],
     "motion": [True, False],
     "local": [True, False],

@@ -65,6 +65,10 @@ def describe(data):
             t in title for t in ("brazil", "brasil", "pt-br")
         ):
             code = "pt-BR"
+        elif code in ("por", "pt") and any(
+            t in title for t in ("portugal", "pt-pt", "european portuguese")
+        ):
+            code = "pt-PT"
         result["audio" if kind == "audio" else "text"].append(
             {
                 "lang": code,

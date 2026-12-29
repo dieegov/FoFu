@@ -613,6 +613,7 @@ const languageKeys = {
   chi: "chinese",
   zho: "chinese",
   zh: "chinese",
+  cmn: "chinese",
   kor: "korean",
   ko: "korean",
   pt: "portuguese",
@@ -620,6 +621,9 @@ const languageKeys = {
   pob: "brazilianPortuguese",
   ptb: "brazilianPortuguese",
   "pt-br": "brazilianPortuguese",
+  "pt-pt": "europeanPortuguese",
+  "por-pt": "europeanPortuguese",
+  ptp: "europeanPortuguese",
   "por-br": "brazilianPortuguese",
   en: "english",
   eng: "english",
@@ -655,13 +659,23 @@ function preferredIndex(list, kind, pref) {
   );
   if (kind === "TEXT") pref = DEVICE.subtitles;
   if (pref === "off") return -1;
-  if (pref === "en")
-    return codes.findIndex((c) => /^(en|eng|english)(-|$)/.test(c));
-  const exact = codes.findIndex((c) =>
-    /^(pob|ptb|pt-br|por-br|brazilian)(-|$)/.test(c),
-  );
-  if (exact >= 0) return exact;
-  return codes.findIndex((c) => /^(pt|por|portuguese)$/.test(c));
+  if (pref === "pt-BR" || pref === "pt-PT") {
+    const variant =
+      pref === "pt-BR"
+        ? /^(pob|ptb|pt-br|por-br|brazilian)(-|$)/
+        : /^(pt-pt|por-pt|ptp|european portuguese)(-|$)/;
+    const exact = codes.findIndex((c) => variant.test(c));
+    return exact >= 0
+      ? exact
+      : codes.findIndex((c) => /^(pt|por|portuguese)$/.test(c));
+  }
+  const pattern = {
+    en: /^(en|eng|english)(-|$)/,
+    es: /^(es|spa|spanish|español)(-|$)/,
+    ja: /^(ja|jpn|japanese|日本語)(-|$)/,
+    "zh-CN": /^(zh|zho|chi|cmn|chinese|mandarin|中文)(-|$)/,
+  }[pref];
+  return pattern ? codes.findIndex((c) => pattern.test(c)) : -1;
 }
 function autoTracks() {
   try {
@@ -1030,11 +1044,7 @@ async function play(source, offset = 0, manual = false) {
         if (mismatch)
           toast(
             tr("audioUnavailable", {
-              language: tr(
-                detail.audioPref === "en"
-                  ? "english"
-                  : "brazilianPortugueseCode",
-              ),
+              language: languageNames[detail.audioPref] || detail.audioPref,
             }),
             4500,
           );

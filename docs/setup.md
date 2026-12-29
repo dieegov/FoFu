@@ -22,9 +22,10 @@ Edit config.json with a local text editor. Keep the double quotes and do not add
 | --- | --- |
 | host, tv | The host and TV LAN IPv4 addresses, respectively. No protocol or port. |
 | port | 4332 by default. Allow TCP from the TV. Temporarily allow the phone IP for pairing. |
-| language | en or pt-BR for menus and catalog |
-| audio, animation_audio | en or pt-BR. TMDB genre 16 selects animation, including animated series. |
-| subtitles | en, pt-BR or off |
+| language | en, es, pt-BR, pt-PT, ja, zh-CN |
+| audio | en, es, pt-BR, pt-PT, ja, zh-CN |
+| animation_audio | en, es, pt-BR, pt-PT, ja, zh-CN |
+| subtitles | en, es, pt-BR, pt-PT, ja, zh-CN, off |
 | tmdb_read_token | Your [TMDB API Read Access Token](https://www.themoviedb.org/settings/api), without a Bearer prefix |
 | jellyfin_url | Jellyfin server root including scheme and port, for example http://127.0.0.1:8096 if on this host |
 | jellyfin_token | A dedicated key from Jellyfin Dashboard → API Keys. Give it a unique name so you can revoke it. |
