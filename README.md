@@ -202,6 +202,12 @@ LANG_TEST=en node controls.cjs
 
 FoFu is an independent community project by Diego Vieira. It uses the TMDB API and is not endorsed or certified by TMDB. Use only content and services you are authorized to access.
 
+## Support FoFu
+
+I built FoFu for the TV in my living room. If you’re using it in yours and feel like buying me a coffee, thank you!
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/X3D12DD694)
+
 ## Why FoFu?
 
 Fúria was my first cat. FoFu was my nickname for her. I lost her in November 2025.
