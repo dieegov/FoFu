@@ -1,0 +1,15 @@
+{
+  "host": "127.0.0.1",
+  "tv": "127.0.0.1",
+  "port": 4332,
+  "language": "en",
+  "audio": "en",
+  "animation_audio": "pt-BR",
+  "subtitles": "pt-BR",
+  "tmdb_read_token": "",
+  "arvio_url": "",
+  "state_file": "",
+  "jellyfin_url": "",
+  "jellyfin_token": "",
+  "meteor_manifest": ""
+}

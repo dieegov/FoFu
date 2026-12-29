@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090e14">
+<link rel="icon" href="data:,">
+<title>FoFu</title>
+<style nonce="{{nonce}}">
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  min-height: 100vh;
+  padding: max(28px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+  background: #090e14;
+  color: #f6f7f9;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main { max-width: 440px; margin: auto; }
+.brand { display: flex; align-items: center; gap: 10px; color: #72f6cb; font-weight: 700; }
+h1 { margin: 28px 0 8px; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+p { color: #b4c1cd; }
+fieldset { margin-top: 32px; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; font-size: 19px; font-weight: 650; }
+label { display: block; margin: 14px 0 6px; color: #d1dae3; }
+input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid #63707c;
+  border-radius: 10px;
+  background: #131a22;
+  color: #f6f7f9;
+  font: inherit;
+}
+input::placeholder { color: #8996a7; }
+input[aria-invalid=true] { border-color: #ff9c9c; }
+:focus-visible { outline: 3px solid #72f6cb; outline-offset: 2px; }
+button {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #72f6cb;
+  color: #061819;
+  font: inherit;
+  font-weight: 700;
+}
+button:active { background: #a5fadd; }
+button:disabled { opacity: .6; }
+#status { min-height: 24px; margin-top: 28px; color: #ffb4b4; }
+#done h1:focus { outline: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="data:image/png;base64,{{icon}}" width="48" height="48" alt="">FoFu</div>
+  <form id="form" novalidate>
+    <h1 data-text="title"></h1>
+    <p data-text="intro"></p>
+    <fieldset>
+      <legend>TMDB</legend>
+      <label for="tmdb_read_token" data-text="tmdb"></label>
+      <input id="tmdb_read_token" type="password" maxlength="2048">
+    </fieldset>
+    <fieldset>
+      <legend>Jellyfin</legend>
+      <label for="jellyfin_url" data-text="server"></label>
+      <input id="jellyfin_url" type="url" inputmode="url" maxlength="2048" placeholder="http://192.168.1.10:8096">
+      <label for="jellyfin_token" data-text="key"></label>
+      <input id="jellyfin_token" type="password" maxlength="2048">
+    </fieldset>
+    <fieldset>
+      <legend>Meteor</legend>
+      <label for="meteor_manifest" data-text="manifest"></label>
+      <input id="meteor_manifest" type="url" inputmode="url" maxlength="2048" placeholder="https://…/manifest.json">
+    </fieldset>
+    <p id="status" role="alert"></p>
+    <button data-text="send"></button>
+  </form>
+  <section id="done" hidden>
+    <h1 id="result" tabindex="-1"></h1>
+    <p id="detail"></p>
+  </section>
+</main>
+<script nonce="{{nonce}}">
+const text = {{messages}};
+const $ = id => document.getElementById(id);
+const form = $("form");
+const notice = $("status");
+const button = form.querySelector("button");
+const inputs = [...form.querySelectorAll("input")];
+
+for (const node of document.querySelectorAll("[data-text]")) node.textContent = text[node.dataset.text];
+for (const input of inputs) {
+  input.autocomplete = "off";
+  input.autocapitalize = "none";
+  input.spellcheck = false;
+}
+
+function finish(kind) {
+  form.reset();
+  form.hidden = true;
+  history.replaceState(null, "", "/pair");
+  $("result").textContent = text[kind];
+  $("detail").textContent = text[kind + "Detail"];
+  $("done").hidden = false;
+  $("result").focus();
+}
+
+function fail(kind) {
+  notice.textContent = text[kind] || text.form;
+  const input = inputs.find(item => item.id === kind);
+  if (input) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", "status");
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  notice.textContent = "";
+  for (const input of inputs) {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+  const data = Object.fromEntries(inputs.map(input => [input.id, input.value.trim()]).filter(entry => entry[1]));
+  if (!Object.keys(data).length) return fail("empty");
+  button.disabled = true;
+  button.textContent = text.sending;
+  try {
+    const response = await fetch("/pair", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Pair": location.hash.slice(1) },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (result.ok) finish("saved");
+    else if (result.error === "expired" || result.error === "save") finish(result.error);
+    else fail(result.error);
+  } catch {
+    fail("network");
+  } finally {
+    button.disabled = false;
+    button.textContent = text.send;
+  }
+});
+
+addEventListener("hashchange", () => location.reload());
+if (!location.hash) finish("expired");
+</script>
+</body>
+</html>

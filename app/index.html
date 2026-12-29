@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920,initial-scale=1" />
+    <title>FoFu</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+  </head>
+  <body>
+    <object id="av" type="application/avplayer"></object>
+    <main id="app">
+      <div id="art"></div>
+      <div class="shade"></div>
+      <header>
+        <div class="logo">
+          <img src="icon.png" width="72" height="72" alt="" />FoFu
+        </div>
+        <nav id="nav"></nav>
+        <aside><span id="profile"></span><time id="clock"></time></aside>
+      </header>
+      <section id="hero">
+        <div id="tag"></div>
+        <h1 id="title">FoFu</h1>
+        <div id="meta"></div>
+        <p id="text"></p>
+      </section>
+      <section id="shelf">
+        <div class="heading">
+          <h2 id="row"></h2>
+          <span id="count"></span>
+        </div>
+        <div id="cards"></div>
+        <div class="heading next"><span id="next"></span><span>↓</span></div>
+      </section>
+      <section id="search" hidden>
+        <h2 id="searchTitle"></h2>
+        <input maxlength="80" id="query" autocomplete="off" />
+        <p id="searchInfo"></p>
+      </section>
+    </main>
+    <div id="player" hidden>
+      <div id="subtitle"></div>
+      <div id="playbar">
+        <div id="now"></div>
+        <div id="track"><div id="fill"></div></div>
+        <div id="times"></div>
+        <div id="guide"></div>
+        <div id="commands"></div>
+      </div>
+    </div>
+    <section id="panel" hidden>
+      <div id="eyebrow"></div>
+      <h2 id="heading"></h2>
+      <div id="options"></div>
+      <div id="hint"></div>
+    </section>
+    <section id="preferences" hidden>
+      <div id="prefHeader">
+        <h2 id="prefTitle"></h2>
+        <span id="prefProfile"></span>
+      </div>
+      <div id="prefBody">
+        <div id="prefSide"></div>
+        <div id="prefContent">
+          <h3 id="prefSection"></h3>
+          <div id="prefList"></div>
+          <p id="prefHelp"></p>
+        </div>
+      </div>
+      <div id="sample" hidden></div>
+      <div id="prefGuide"></div>
+    </section>
+    <div id="preload" hidden>
+      <div id="preArt"></div>
+      <div id="preContent">
+        <img src="icon.png" width="96" height="96" alt="" />
+        <div id="preTitle"></div>
+        <div id="preTrack"><div id="preLine"></div></div>
+        <div id="preStage"></div>
+      </div>
+    </div>
+    <div id="waiting" hidden></div>
+    <section id="nerd" hidden>
+      <h2 id="statsTitle"></h2>
+      <div id="measurements"></div>
+      <div id="statsExit"></div>
+    </section>
+    <section id="setup" hidden>
+      <div id="setupBrand">
+        <img src="icon.png" width="76" height="76" alt="" />FoFu<span
+          id="setupCount"
+        ></span>
+      </div>
+      <div id="setupLine"><div id="setupFill"></div></div>
+      <div id="setupTitle"></div>
+      <div id="setupText"></div>
+      <div id="setupOption"></div>
+      <div id="setupFooter">
+        <span id="setupAction"></span><span id="setupBack"></span>
+      </div>
+    </section>
+    <section id="scrub" hidden>
+      <div id="previewImage"></div>
+      <div id="previewTime"></div>
+      <div id="previewRail"><div id="previewProgress"></div></div>
+      <div id="previewHint"></div>
+    </section>
+    <div id="notice" hidden></div>
+    <script src="device.js"></script>
+    <script src="locale.js"></script>
+    <script src="preferences.js"></script>
+    <script src="setup.js"></script>
+    <script src="playback.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
